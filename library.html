@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>My Library - Arscout Novel</title>
+<link rel="stylesheet" href="stylewebnovel.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  .card { position: relative; }
+  .delete-text-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid #aaa;
+    border-radius: 20px;
+    color: black;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 4px 8px;
+    transition: 0.2s;
+    white-space: nowrap;
+    z-index: 5;
+  }
+  .delete-text-btn:hover {
+    background: white;
+    transform: scale(1.02);
+  }
+  .progress-wrapper {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    width: 100%;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(90deg, #f0f0f0, #888);
+    animation: loadingPulse 1.5s infinite;
+    border-radius: 10px;
+  }
+  @keyframes loadingPulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
+  }
+  .card p { color: white !important; margin: 0; text-decoration: none; }
+  .card a { text-decoration: none; }
+  .no-result { grid-column: 1/-1; text-align: center; padding: 40px; color: white; }
+  .search-wrapper { position: relative; width: 50%; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; pointer-events: none; opacity: 0.7; }
+  .navbar input { width: 100%; padding: 8px 12px 8px 38px; border-radius: 20px; border: none; outline: none; }
+  .navbar { display: flex; justify-content: space-between; align-items: center; }
+  .user-info { display: flex; align-items: center; gap: 8px; }
+  .user-logo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+  .user-name { color: white; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="sidebar">
+    <h2>Arscout Novel</h2>
+    <a href="index.html"> Home</a>
+    <a href="category.html"> Category</a>
+    <a href="library.html"> My Library</a>
+    <a href="favorite.html"> Favorite</a>
+    
+    <!-- Gambar dekorasi di bawah sidebar -->
+    <div class="sidebar-image">
+      <img src="buku1.png" alt="dekorasi sidebar">
+    </div>
+  </div>
+  <div class="main">
+    <div class="navbar">
+      <div class="search-wrapper">
+        <img src="icon-pencarian.png" class="search-icon" alt="cari">
+        <input type="text" id="searchInput" placeholder="Cari novel di library...">
+      </div>
+      <div class="user-info" style="display:flex; align-items:center; gap:8px;">
+        <img src="Iconputih.png" alt="Logo" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
+        <span style="color:white;">Arscout</span>
+      </div>
+    </div>
+    <div class="content">
+      <h3>My Library</h3>
+      <div class="grid" id="library-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const novels = {
+  romance1: { id:"romance1", judul:"Suka Maka Malu", cover:"romance1.jpeg", file:"novel-romance1.html", genre:"Romance" },
+  romance2: { id:"romance2", judul:"kisah Untuk Bridgia", cover:"romance2.jpeg", file:"novel-romance2.html", genre:"Romance" },
+  comedy1: { id:"comedy1", judul:"Istriku fangirl", cover:"comedy1.jpeg", file:"novel-comedy1.html", genre:"Comedy" },
+  comedy2: { id:"comedy2", judul:"Friendsick", cover:"comedy2.jpeg", file:"novel-comedy2.html", genre:"Comedy" },
+  action1: { id:"action1", judul:"Obesesi Paparazzi", cover:"action1.jpeg", file:"novel-action1.html", genre:"Action" },
+  action2: { id:"action2", judul:"Justice Collaborator", cover:"action2.jpeg", file:"novel-action2.html", genre:"Action" },
+  fantasi1: { id:"fantasi1", judul:"Eden", cover:"fantasi1.jpeg", file:"novel-fantasi1.html", genre:"Fantasy" },
+  fantasi2: { id:"fantasi2", judul:"Putri Botol", cover:"fantasi2.jpeg", file:"novel-fantasi2.html", genre:"Fantasy" },
+  horor1: { id:"horor1", judul:"Anything Else", cover:"horor1.jpeg", file:"novel-horor1.html", genre:"Horror" },
+  horor2: { id:"horor2", judul:"Rumah dengan Sumur Kematian", cover:"horor2.jpeg", file:"novel-horor2.html", genre:"Horror" },
+  medic1: { id:"medic1", judul:"You, Wounded Healer", cover:"medic1.jpeg", file:"novel-medic1.html", genre:"Medical" },
+  medic2: { id:"medic2", judul:"The Resident", cover:"medic2.jpeg", file:"novel-medic2.html", genre:"Medical" }
+};
+
+function getReadingHistory() { return JSON.parse(localStorage.getItem('readingHistory') || '[]'); }
+function saveReadingHistory(history) { localStorage.setItem('readingHistory', JSON.stringify(history)); }
+function removeFromHistory(id, event) {
+  event.stopPropagation();
+  let history = getReadingHistory();
+  history = history.filter(item => item.id !== id);
+  saveReadingHistory(history);
+  renderLibrary();
+}
+
+function renderLibrary() {
+  const grid = document.getElementById('library-grid');
+  const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+  let history = getReadingHistory();
+  if (keyword) {
+    history = history.filter(item => {
+      const n = novels[item.id];
+      return n && (n.judul.toLowerCase().includes(keyword) || n.genre.toLowerCase().includes(keyword));
+    });
+  }
+  if (history.length === 0) {
+    grid.innerHTML = '<div class="no-result"> Tidak ada novel ditemukan.</div>';
+    return;
+  }
+  let html = '';
+  history.forEach(item => {
+    const n = novels[item.id];
+    if (!n) return;
+    html += `<div class="card">
+      <a href="${n.file}"><img src="${n.cover}"></a>
+      <button class="delete-text-btn" onclick="removeFromHistory('${n.id}', event)">Hapus</button>
+      <div class="progress-wrapper"><div class="progress-bar"></div></div>
+      <a href="${n.file}"><p>${n.judul}</p></a>
+    </div>`;
+  });
+  grid.innerHTML = html;
+}
+
+document.getElementById('searchInput').addEventListener('keyup', renderLibrary);
+document.addEventListener('DOMContentLoaded', renderLibrary);
+</script>
+</body>
+</html>

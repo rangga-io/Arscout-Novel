@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Baca Novel - Arscout Novel</title>
+<link rel="stylesheet" href="stylewebnovel.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  /* gaya navbar dengan search wrapper */
+  .navbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  .search-wrapper { position: relative; flex: 1; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; pointer-events: none; opacity: 0.7; }
+  .navbar input { width: 100%; padding: 8px 12px 8px 38px; border-radius: 20px; border: none; outline: none; }
+  .user-info { display: flex; align-items: center; gap: 8px; }
+  .user-logo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+  .user-name { font-weight: 500; color: white; }
+
+  .read-header { text-align: center; margin-bottom: 20px; }
+  .read-header img { width: 120px; border-radius: 10px; }
+  .read-header p { margin-top: 10px; font-weight: bold; color: white; }
+  .read-content { background: white; color: black; padding: 25px; border-radius: 15px; line-height: 1.8; }
+  .content { background: #2a3a46; border-radius: 20px; padding: 20px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="sidebar">
+    <h2>Arscout Novel</h2>
+    <a href="index.html"> Home</a>
+    <a href="category.html"> Category</a>
+    <a href="library.html"> My Library</a>
+    <a href="favorite.html"> Favorite</a>
+    
+    <!-- Gambar dekorasi di bawah sidebar -->
+    <div class="sidebar-image">
+      <img src="buku1.png" alt="dekorasi sidebar">
+    </div>
+  </div>
+  <div class="main">
+    <div class="navbar">
+      <div class="search-wrapper">
+        <img src="icon-pencarian.png" class="search-icon" alt="cari">
+        <input type="text" id="searchInput" placeholder="Cari judul atau genre..." 
+               onkeypress="if(event.key==='Enter') window.location.href='indexhalaman.html?search='+encodeURIComponent(this.value)">
+      </div>
+      <div class="user-info">
+        <img src="Iconputih.png" alt="User Logo" class="user-logo">
+        <span class="user-name">Arscout</span>
+      </div>
+    </div>
+    <div class="content">
+      <div class="read-header">
+        <img id="cover-img" src="cover.jpg" alt="Cover Novel">
+        <p id="judul-chapter">Memuat...</p>
+      </div>
+      <div class="read-content" id="isi-chapter">Memuat konten...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// DATABASE UNTUK 12 NOVEL (isi cerita masing-masing 1 bab)
+const novelData = {
+  romance1: { judul: "Suka Maka Malu", cover: "romance1.jpeg", isi: "<p>Ini adalah isi cerita lengkap Suka Maka Malu. (Ganti dengan teks asli)</p>" },
+  romance2: { judul: "kisah Untuk Bridgia", cover: "romance2.jpeg", isi: "<p>Isi cerita kisah Untuk Bridgia...</p>" },
+  comedy1: { judul: "Istriku fangirl", cover: "comedy1.jpeg", isi: "<p>Isi cerita Istriku fangirl...</p>" },
+  comedy2: { judul: "Friendsick", cover: "comedy2.jpeg", isi: "<p>Isi cerita Friendsick...</p>" },
+  action1: { judul: "Obesesi Paparazzi", cover: "action1.jpeg", isi: "<p>Isi cerita Obesesi Paparazzi...</p>" },
+  action2: { judul: "Justice Collaborator", cover: "action2.jpeg", isi: "<p>Isi cerita Justice Collaborator...</p>" },
+  fantasi1: { judul: "Eden", cover: "fantasi1.jpeg", isi: "<p>Isi cerita Eden...</p>" },
+  fantasi2: { judul: "Putri Botol", cover: "fantasi2.jpeg", isi: "<p>Isi cerita Putri Botol...</p>" },
+  horor1: { judul: "Anything Else", cover: "horor1.jpeg", isi: "<p>Isi cerita Anything Else...</p>" },
+  horor2: { judul: "Rumah dengan Sumur Kematian", cover: "horor2.jpeg", isi: "<p>Isi cerita Rumah dengan Sumur Kematian...</p>" },
+  medic1: { judul: "You, Wounded Healer", cover: "medic1.jpeg", isi: "<p>Isi cerita You, Wounded Healer...</p>" },
+  medic2: { judul: "The Resident", cover: "medic2.jpeg", isi: "<p>Isi cerita The Resident...</p>" }
+};
+
+function getParam(name) {
+  let urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(name);
+}
+
+// Tambahkan ke riwayat baca
+function addToHistory(novelId) {
+  let history = localStorage.getItem('readingHistory');
+  if (history) {
+    history = JSON.parse(history);
+    history = history.filter(item => item.id !== novelId);
+  } else {
+    history = [];
+  }
+  history.unshift({ id: novelId, lastRead: new Date().toISOString() });
+  if (history.length > 20) history.pop();
+  localStorage.setItem('readingHistory', JSON.stringify(history));
+}
+
+window.onload = function() {
+  let novelId = getParam('novel');
+  if (!novelId || !novelData[novelId]) {
+    novelId = "romance1";
+    // Perbaiki URL jika perlu
+    let newUrl = window.location.pathname + "?novel=romance1";
+    window.history.replaceState({}, "", newUrl);
+  }
+  // Simpan riwayat baca
+  addToHistory(novelId);
+  let novel = novelData[novelId];
+  document.getElementById('cover-img').src = novel.cover;
+  document.getElementById('judul-chapter').innerHTML = `${novel.judul} - Bab 1`;
+  document.getElementById('isi-chapter').innerHTML = novel.isi;
+};
+</script>
+</body>
+</html>

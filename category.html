@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Category - Arscout Novel</title>
+<link rel="stylesheet" href="stylewebnovel.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  .card p { color: white !important; margin-top: 8px; text-decoration: none !important; }
+  .card a { text-decoration: none !important; }
+  .no-result { grid-column: 1/-1; text-align: center; padding: 40px; color: white; }
+  .category-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; position: relative; }
+  .hamburger-icon { width: 32px; height: 32px; background: #1b2b36; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; font-size: 18px; color: white; }
+  .hamburger-icon:hover { background: #2c4c5e; transform: scale(1.05); }
+  .filter-dropdown { position: absolute; top: 40px; right: 0; background: #1b2b36; border-radius: 15px; padding: 10px; display: none; flex-direction: column; gap: 8px; z-index: 100; min-width: 150px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+  .filter-dropdown button { background: transparent; border: none; padding: 8px 15px; text-align: left; color: white; cursor: pointer; border-radius: 10px; }
+  .filter-dropdown button:hover { background: #2c4c5e; }
+  .filter-dropdown.show { display: flex; }
+  .search-wrapper { position: relative; width: 50%; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; pointer-events: none; opacity: 0.7; }
+  .navbar input { width: 100%; padding: 8px 12px 8px 38px; border-radius: 20px; border: none; outline: none; }
+  .navbar { display: flex; justify-content: space-between; align-items: center; }
+  .user-info { display: flex; align-items: center; gap: 8px; }
+  .user-logo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+  .user-name { color: white; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="sidebar">
+    <h2>Arscout Novel</h2>
+    <a href="index.html"> Home</a>
+    <a href="category.html"> Category</a>
+    <a href="library.html"> My Library</a>
+    <a href="favorite.html"> Favorite</a>
+    
+    <!-- Gambar dekorasi di bawah sidebar -->
+    <div class="sidebar-image">
+      <img src="buku1.png" alt="dekorasi sidebar">
+    </div>
+  </div>
+  <div class="main">
+    <div class="navbar">
+      <div class="search-wrapper">
+        <img src="icon-pencarian.png" class="search-icon" alt="cari">
+        <input type="text" id="searchInput" placeholder="Cari judul atau genre...">
+      </div>
+      <div class="user-info">
+        <img src="Iconputih.png" alt="Logo" class="user-logo">
+        <span class="user-name">Arscout</span>
+      </div>
+    </div>
+    <div class="content">
+      <div class="category-header">
+        <h3 style="margin:0;">Category</h3>
+        <div class="hamburger-icon" id="hamburgerBtn"><i class="fas fa-bars"></i></div>
+        <div class="filter-dropdown" id="filterDropdown">
+          <button data-genre="all"> Semua</button>
+          <button data-genre="romance"> Romance</button>
+          <button data-genre="comedy"> Comedy</button>
+          <button data-genre="action"> Action</button>
+          <button data-genre="fantasi"> Fantasy</button>
+          <button data-genre="horor"> Horror</button>
+          <button data-genre="medic"> Medical</button>
+        </div>
+      </div>
+      <div class="grid" id="category-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const novels = [
+  { id: "romance1", judul: "Suka Maka Malu", cover: "romance1.jpeg", file: "novel-romance1.html", genre: "romance" },
+  { id: "romance2", judul: "kisah Untuk Bridgia", cover: "romance2.jpeg", file: "novel-romance2.html", genre: "romance" },
+  { id: "comedy1", judul: "Istriku fangirl", cover: "comedy1.jpeg", file: "novel-comedy1.html", genre: "comedy" },
+  { id: "comedy2", judul: "Friendsick", cover: "comedy2.jpeg", file: "novel-comedy2.html", genre: "comedy" },
+  { id: "action1", judul: "Obesesi Paparazzi", cover: "action1.jpeg", file: "novel-action1.html", genre: "action" },
+  { id: "action2", judul: "Justice Collaborator", cover: "action2.jpeg", file: "novel-action2.html", genre: "action" },
+  { id: "fantasi1", judul: "Eden", cover: "fantasi1.jpeg", file: "novel-fantasi1.html", genre: "fantasi" },
+  { id: "fantasi2", judul: "Putri Botol", cover: "fantasi2.jpeg", file: "novel-fantasi2.html", genre: "fantasi" },
+  { id: "horor1", judul: "Anything Else", cover: "horor1.jpeg", file: "novel-horor1.html", genre: "horor" },
+  { id: "horor2", judul: "Rumah dengan Sumur Kematian", cover: "horor2.jpeg", file: "novel-horor2.html", genre: "horor" },
+  { id: "medic1", judul: "You, Wounded Healer", cover: "medic1.jpeg", file: "novel-medic1.html", genre: "medic" },
+  { id: "medic2", judul: "The Resident", cover: "medic2.jpeg", file: "novel-medic2.html", genre: "medic" }
+];
+
+let currentGenre = "all";
+let currentSearch = "";
+
+function renderCategory() {
+  const grid = document.getElementById('category-grid');
+  if (!grid) return;
+  let filtered = novels;
+  if (currentGenre !== "all") filtered = filtered.filter(n => n.genre === currentGenre);
+  if (currentSearch) filtered = filtered.filter(n => n.judul.toLowerCase().includes(currentSearch) || n.genre.includes(currentSearch));
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="no-result"> Tidak ada novel yang cocok.</div>';
+    return;
+  }
+  let html = '';
+  filtered.forEach(n => {
+    html += `
+      <div class="card">
+        <a href="${n.file}"><img src="${n.cover}"></a>
+        <a href="${n.file}"><p>${n.judul}</p></a>
+      </div>
+    `;
+  });
+  grid.innerHTML = html;
+}
+
+function updateSearch() {
+  currentSearch = document.getElementById('searchInput').value.toLowerCase().trim();
+  renderCategory();
+}
+
+const hamburger = document.getElementById('hamburgerBtn');
+const dropdown = document.getElementById('filterDropdown');
+hamburger.addEventListener('click', (e) => { e.stopPropagation(); dropdown.classList.toggle('show'); });
+document.addEventListener('click', (e) => {
+  if (!hamburger.contains(e.target) && !dropdown.contains(e.target)) dropdown.classList.remove('show');
+});
+dropdown.querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentGenre = btn.getAttribute('data-genre');
+    renderCategory();
+    dropdown.classList.remove('show');
+  });
+});
+document.getElementById('searchInput').addEventListener('keyup', updateSearch);
+document.addEventListener('DOMContentLoaded', renderCategory);
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Obesesi Paparazzi - Arscout Novel</title>
+<link rel="stylesheet" href="stylewebnovel.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  .navbar { display: flex; justify-content: space-between; align-items: center; }
+  .search-wrapper { position: relative; width: 50%; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; pointer-events: none; opacity: 0.7; }
+  .navbar input { width: 100%; padding: 8px 12px 8px 38px; border-radius: 20px; border: none; outline: none; }
+  .user-info { display: flex; align-items: center; gap: 8px; }
+  .user-logo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+  .user-name { font-weight: 500; color: white; }
+  .novel-box { display: flex; gap: 30px; margin-top: 10px; }
+  .cover { width: 220px; height: 300px; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+  .cover img { width: 100%; height: 100%; object-fit: cover; }
+  .info { flex: 1; }
+  .judul-wrapper { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; flex-wrap: wrap; }
+  .judul-wrapper h2 { margin: 0; }
+  .fav-text-btn { background: none; border: 1px solid rgba(255,255,255,0.3); padding: 5px 12px; border-radius: 20px; color: white; cursor: pointer; font-size: 14px; transition: 0.2s; }
+  .fav-text-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.02); }
+  .fav-text-btn.active { background: gold; color: #1b2b36; border-color: gold; font-weight: bold; }
+  .info p { color: #f0f0f0; margin: 5px 0; }
+  .chapters button { display: block; margin: 8px 0; padding: 10px 15px; width: 220px; text-align: left; background: #1b2b36; border: none; border-radius: 25px; color: white; cursor: pointer; transition: 0.3s; }
+  .chapters button:hover { background: #2c4c5e; transform: translateX(5px); }
+  .content { background: #2a3a46; border-radius: 20px; padding: 20px; }
+  .rekomendasi-section { margin-top: 40px; }
+  .rekomendasi-section h3 { color: white; margin-bottom: 20px; font-size: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(6, 160px); gap: 20px; justify-content: center; }
+  .card { width: 160px; text-align: center; overflow: hidden; position: relative; }
+  .card img { width: 100%; height: 220px; object-fit: cover; border-radius: 10px; transition: 0.3s; }
+  .card img:hover { transform: scale(1.05); }
+  .card p { color: white; margin-top: 8px; }
+  .card-link { text-decoration: none; color: inherit; display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="sidebar">
+    <h2>Arscout Novel</h2>
+    <a href="index.html"> Home</a>
+    <a href="category.html"> Category</a>
+    <a href="library.html"> My Library</a>
+    <a href="favorite.html"> Favorite</a>
+    
+    <!-- Gambar dekorasi di bawah sidebar -->
+    <div class="sidebar-image">
+      <img src="buku1.png" alt="dekorasi sidebar">
+    </div>
+  </div>
+  <div class="main">
+    <div class="navbar">
+      <div class="search-wrapper">
+        <img src="icon-pencarian.png" class="search-icon" alt="cari">
+        <input type="text" id="searchInput" placeholder="Cari judul atau genre..." onkeypress="if(event.key==='Enter') window.location.href='indexhalaman.html?search='+encodeURIComponent(this.value)">
+      </div>
+      <div class="user-info">
+        <img src="Iconputih.png" alt="User Logo" class="user-logo">
+        <span class="user-name">Arscout</span>
+      </div>
+    </div>
+    <div class="content">
+      <div class="novel-box">
+        <div class="cover"><img src="action1.jpeg" alt="Cover"></div>
+        <div class="info">
+          <div class="judul-wrapper"><h2>Obesesi Paparazzi</h2><button id="favBtn" class="fav-text-btn">Tambah ke Favorite</button></div>
+          <p><strong>Penulis:</strong> By Friasta</p>
+          <p><strong>Sinopsis:</strong> Terkenal, kaya raya, berpendidikan tinggi, reputasi cemerlang, dipuja banyak orang, tidak punya celah untuk kebencian adalah image yang ditampilkan oleh pasangan selebritas kondang, Armand dan Stella Jayanta.</p>
+          <div class="chapters"><button onclick="location.href='halamanbaca.html?novel=action1&chapter=1'"> Bab 1</button></div>
+        </div>
+      </div>
+      <div class="rekomendasi-section"><h3>Rekomendasi Lainnya</h3><div class="grid" id="rekom-grid"></div></div>
+    </div>
+  </div>
+</div>
+<script>
+const rekomNovels = [
+  { judul: "Suka Maka Malu", cover: "romance1.jpeg", file: "novel-romance1.html" },
+  { judul: "kisah Untuk Bridgia", cover: "romance2.jpeg", file: "novel-romance2.html" },
+  { judul: "Istriku fangirl", cover: "comedy1.jpeg", file: "novel-comedy1.html" },
+  { judul: "Friendsick", cover: "comedy2.jpeg", file: "novel-comedy2.html" },
+  { judul: "Justice Collaborator", cover: "action2.jpeg", file: "novel-action2.html" },
+  { judul: "Eden", cover: "fantasi1.jpeg", file: "novel-fantasi1.html" }
+];
+const grid = document.getElementById('rekom-grid');
+if(grid) grid.innerHTML = rekomNovels.map(r=>`<a href="${r.file}" class="card-link"><div class="card"><img src="${r.cover}"><p>${r.judul}</p></div></a>`).join('');
+const novelId = "action1"; const favBtn = document.getElementById('favBtn');
+function updateButton(){ let favs = JSON.parse(localStorage.getItem('favorites')||'[]'); if(favs.includes(novelId)){ favBtn.textContent = "Hapus dari Favorite"; favBtn.classList.add('active'); } else { favBtn.textContent = "Tambah ke Favorite"; favBtn.classList.remove('active'); } }
+favBtn.addEventListener('click',()=>{ let favs = JSON.parse(localStorage.getItem('favorites')||'[]'); if(favs.includes(novelId)) favs = favs.filter(id=>id!==novelId); else favs.push(novelId); localStorage.setItem('favorites',JSON.stringify(favs)); updateButton(); });
+updateButton();
+</script>
+</body>
+</html>

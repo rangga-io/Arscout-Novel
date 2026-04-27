@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Home - Arscout Novel</title>
+<link rel="stylesheet" href="stylewebnovel.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  .card p { color: white !important; margin-top: 8px; text-decoration: none !important; }
+  .card a { text-decoration: none !important; }
+  .no-result { grid-column: 1/-1; text-align: center; padding: 40px; color: white; }
+  .search-wrapper { position: relative; width: 50%; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; pointer-events: none; opacity: 0.7; }
+  .navbar input { width: 100%; padding: 8px 12px 8px 38px; border-radius: 20px; border: none; outline: none; }
+  .navbar { display: flex; justify-content: space-between; align-items: center; }
+  .user-info { display: flex; align-items: center; gap: 8px; }
+  .user-logo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+  .user-name { color: white; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="sidebar">
+    <h2>Arscout Novel</h2>
+    <a href="indexhalaman.html"> Home</a>
+    <a href="category.html"> Category</a>
+    <a href="library.html"> My Library</a>
+    <a href="favorite.html"> Favorite</a>
+    
+    <!-- Gambar dekorasi - akan otomatis di paling bawah karena CSS margin-top:auto -->
+    <div class="sidebar-image">
+      <img src="buku1.png" alt="dekorasi sidebar">
+    </div>
+  </div>
+  <div class="main">
+    <div class="navbar">
+      <div class="search-wrapper">
+        <img src="icon-pencarian.png" class="search-icon" alt="cari">
+        <input type="text" id="searchInput" placeholder="Cari judul atau genre...">
+      </div>
+      <div class="user-info">
+        <img src="Iconputih.png" alt="Logo" class="user-logo">
+        <span class="user-name">Arscout</span>
+      </div>
+    </div>
+    <div class="content">
+      <h3>Rekomendasi</h3>
+      <div class="grid" id="home-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const novels = [
+  { id: "romance1", judul: "Suka Maka Malu", cover: "romance1.jpeg", file: "novel-romance1.html", genre: "Romance" },
+  { id: "romance2", judul: "kisah Untuk Bridgia", cover: "romance2.jpeg", file: "novel-romance2.html", genre: "Romance" },
+  { id: "comedy1", judul: "Istriku fangirl", cover: "comedy1.jpeg", file: "novel-comedy1.html", genre: "Comedy" },
+  { id: "comedy2", judul: "Friendsick", cover: "comedy2.jpeg", file: "novel-comedy2.html", genre: "Comedy" },
+  { id: "action1", judul: "Obesesi Paparazzi", cover: "action1.jpeg", file: "novel-action1.html", genre: "Action" },
+  { id: "action2", judul: "Justice Collaborator", cover: "action2.jpeg", file: "novel-action2.html", genre: "Action" },
+  { id: "fantasi1", judul: "Eden", cover: "fantasi1.jpeg", file: "novel-fantasi1.html", genre: "Fantasy" },
+  { id: "fantasi2", judul: "Putri Botol", cover: "fantasi2.jpeg", file: "novel-fantasi2.html", genre: "Fantasy" },
+  { id: "horor1", judul: "Anything Else", cover: "horor1.jpeg", file: "novel-horor1.html", genre: "Horror" },
+  { id: "horor2", judul: "Rumah dengan Sumur Kematian", cover: "horor2.jpeg", file: "novel-horor2.html", genre: "Horror" },
+  { id: "medic1", judul: "You, Wounded Healer", cover: "medic1.jpeg", file: "novel-medic1.html", genre: "Medical" },
+  { id: "medic2", judul: "The Resident", cover: "medic2.jpeg", file: "novel-medic2.html", genre: "Medical" }
+];
+
+function renderHome() {
+  const grid = document.getElementById('home-grid');
+  if (!grid) return;
+  let html = '';
+  novels.forEach(n => {
+    html += `
+      <div class="card">
+        <a href="${n.file}"><img src="${n.cover}" alt="${n.judul}"></a>
+        <a href="${n.file}"><p>${n.judul}</p></a>
+      </div>
+    `;
+  });
+  grid.innerHTML = html;
+}
+
+function search() {
+  const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+  const grid = document.getElementById('home-grid');
+  if (!grid) return;
+  let filtered = novels;
+  if (keyword) filtered = novels.filter(n => n.judul.toLowerCase().includes(keyword) || n.genre.toLowerCase().includes(keyword));
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="no-result"> Tidak ada novel yang cocok.</div>';
+    return;
+  }
+  let html = '';
+  filtered.forEach(n => {
+    html += `
+      <div class="card">
+        <a href="${n.file}"><img src="${n.cover}"></a>
+        <a href="${n.file}"><p>${n.judul}</p></a>
+      </div>
+    `;
+  });
+  grid.innerHTML = html;
+}
+
+document.getElementById('searchInput').addEventListener('keyup', search);
+document.addEventListener('DOMContentLoaded', renderHome);
+</script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Baca Novel - Arscout Novel</title>
+<link rel="stylesheet" href="stylewebnovel.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  .navbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  .search-wrapper { position: relative; flex: 1; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; pointer-events: none; opacity: 0.7; }
+  .navbar input { width: 100%; padding: 8px 12px 8px 38px; border-radius: 20px; border: none; outline: none; }
+  .user-info { display: flex; align-items: center; gap: 8px; }
+  .user-logo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+  .user-name { color: white; font-weight: 500; }
+  .read-header { text-align: center; margin-bottom: 20px; }
+  .read-header img { width: 120px; border-radius: 10px; }
+  .read-header p { margin-top: 10px; font-weight: bold; color: white; }
+
+  /* Area baca - FULL teks tanpa batasan */
+  .read-content {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    line-height: 1.8;
+    word-wrap: break-word;
+  }
+  /* Pastikan semua teks di dalam area baca berwarna hitam */
+  .read-content,
+  .read-content * {
+    color: black !important;
+  }
+  /* Gaya paragraf */
+  .read-content p {
+    margin-bottom: 1em;
+  }
+
+  .content { background: #2a3a46; border-radius: 20px; padding: 20px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="sidebar">
+    <h2>Arscout Novel</h2>
+    <a href="index.html"> Home</a>
+    <a href="category.html"> Category</a>
+    <a href="library.html"> My Library</a>
+    <a href="favorite.html"> Favorite</a>
+    
+    <!-- Gambar dekorasi di bawah sidebar -->
+    <div class="sidebar-image">
+      <img src="buku1.png" alt="dekorasi sidebar">
+    </div>
+  </div>
+  <div class="main">
+    <div class="navbar">
+      <div class="search-wrapper">
+        <img src="icon-pencarian.png" class="search-icon" alt="cari">
+        <input type="text" id="searchInput" placeholder="Cari judul atau genre..." 
+               onkeypress="if(event.key==='Enter') window.location.href='indexhalaman.html?search='+encodeURIComponent(this.value)">
+      </div>
+      <div class="user-info">
+        <img src="Iconputih.png" alt="Logo" class="user-logo">
+        <span class="user-name">Arscout</span>
+      </div>
+    </div>
+    <div class="content">
+      <div class="read-header">
+        <img id="cover-img" src="cover.jpg" alt="Cover Novel">
+        <p id="judul-chapter">Memuat...</p>
+      </div>
+      <div class="read-content" id="isi-chapter">Memuat konten...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Fungsi untuk mengubah teks biasa dengan baris baru menjadi paragraf HTML
+function formatNovelText(rawText) {
+  let lines = rawText.split(/\r?\n/);
+  let paragraphs = [];
+  let current = [];
+  for (let line of lines) {
+    line = line.trim();
+    if (line === "") {
+      if (current.length) {
+        paragraphs.push(current.join(" "));
+        current = [];
+      }
+    } else {
+      current.push(line);
+    }
+  }
+  if (current.length) paragraphs.push(current.join(" "));
+  return paragraphs.map(p => `<p>${p}</p>`).join("");
+}
+
+const novelData = {
+  romance1: { judul: "Lupa Nanya Apa", cover: "romance1.jpeg", isi: `Barangkali sungguh saya tidak tahu dan harus tanya.
+Saya hampiri Yuni. Siapa Yuni? Dialah yang tadi saya bilang saya hampiri.
+"Yuni!" panggil saya padanya, yang adalah cewek. Berbeda dengan saya, yang adalah
+cowok. Yak, pintar sekali!
+Mereka berdua, yaitu saya dan dia, masih kuliah bahwasanya-barangkali mau tahu.
+Dia cantik sekali, barangkali mau tahu ini juga. Kampus ribut sekali, barangkali mau
+tahu ini juga lagi.
+"lya?"balasnya.
+Oh, saya tidak begitu terkejut dia balas, tidaklah! Kecuali, yang saya bilang itu,
+"Apakah kamu mencintaiku?"Wah, wah, halu!
+"Eee, anu.." Sial, saya tiba-tiba pakai gugup!
+"Anu, apa?"
+"Eee, saya mau tanya karena saya tidak tahu..
+"Tidak tahu, apa?"
+"Sebentar, apakah kamu mau menjawab?" Biar, saya tidak sia-sia bertanya.
+Yuni tersenyum. Sial, manis sekali!"Tergantung?" bimbangnya.
+Saya tersenyum lega dan memandangnya dengan hati damai. Saya berkata,"Terima
+kasih, sudah menjawab."
+Seketika dia tampak bingung sekali, sudah saya prediksi."Gimana??"
+"Yang ingin saya tanyakan 'apakah kamu mau menjawab?' Dan, kamu menjawab
+'tergantung?'."
+Lalu, saya pamit pergi meninggalkannya yang masih berpikir-pikir. Saya tidak mau
+bertanggungjawab; dia menjadi begitu! Kecuali, kalau saya membuatnya jatuh cinta,
+eaa!
+Tentu, saya tidak benaran ingin bertanya itu! Itu hanyalah karena saya lupa pertanyaan
+saya. Saya sama sekali sudah tidak tahu apa yang saya tidak tahu itu.
+Yuni yang harusnya tanggung-jawab; sudah buat saya gugup, dan menghilangkan
+pertanyaan itu.
+(Yuni, kemarin kamu tidak kuliah, apakah sudah tahu tugas Pak Heru?).` },
+
+  romance2: { judul: "Selalu Salah", cover: "romance2.jpeg", isi: `Selalu salah! Itu adalah nama tengahku. Menyedihkan, bukan? Terlebih kalau selalu salahnya di depan orang yang kusayangi.
+"Aku asistensiin adik tingkat, Bu. Ini juga baru pulang kampus dari tadi pagi," kataku sambil meletakkan tas di meja makan. Aku berniat segera membantu Ibu menyiapkan bumbu, seperti yang dilakukan Ajeng. Adikku itu sedang mengupas bawang merah dan bawang putih.
+"Ajeng baru aja ajak Ibu jalan-jalan ke mal setelah gajian," sahut Ibu.
+Perpaduan antara rasa lelah dan lapar membuat nuraniku tersentil. Aku ingin sekali berteriak dan mengatakan bahwa aku juga tahu ini jadwal gajian Ajeng. Namun, semua itu hanya terpendam di otak. Tidak mungkin aku memaki Ibu.
+"Nanti kalau aku sudah lulus kuliah dan kerja juga bakal ajak Ibu jalan-jalan sepuasnya."
+"Kamu itu dikasih tahu orang tua pasti jawab terus. Kamu lupa kalau Bapak telat dioperasi karena harus bayar uang semestermu?"
+Membela diri bukan sesuatu yang salah, kan? Aku hanya menanggapi setiap perkataan Ibu. Setiap di ujung perdebatan, pasti Ibu membahas Bapak. Dengan begitu, aku akan diam dan tidak menanggapi perkataannya lagi. Ibu tahu titik kelemahanku.
+Ajeng yang duduk di hadapanku menyunggingkan senyum. Dalam posisi seperti ini, aku tidak suka dengan perilakunya. Di mataku, senyumannya itu terkesan mengejek. Sekarang dia malah menyodorkan satu bungkus makanan sambil berucap, "Sate, Mbak. Tadi aku sama Ibu sudah makan di warung."
+"Lihat! apa-apa pasti yang diingat keluarga. Kamu harusnya contoh adikmu itu." Ibu menyahut.
+"Aku sudah makan, Jeng," tolakku berbohong sambil menjauhkan bungkusan itu. Aroma bumbu satenya memang sedap, tapi aku menahan diri karena tidak mau membuat Ibu semakin merasa paling benar.
+"Ajeng sudah baik, ingat saudara waktu senang, harusnya bilang terima kasih. Kamu itu terlalu egois, Brie."
+Kupejamkan mataku sejenak agar tidak terpancing emosi. Mau membela diri bagaimana lagi? Apa pun yang kukatakan pasti tetap salah di mata Ibu. Daripada ini semakin panjang, aku putuskan untuk mengalah dan menjauh dari mereka.
+"Aku mau mandi," kataku beralasan.
+"Punya dua anak cewek, sifatnya, kok, beda 180 derajat." Ibu mengucapkan kalimatnya dengan nyaring seolah mau memberikan pengumuman kalau akulah anak paling buruk di dunia.
+Yang bisa kulakukan sekarang hanyalah diam berbaring di kamar, diam yang benar- benar diam tanpa memikirkan apa pun. Pelan-pelan aku memejamkan mata sambil mengasihani diri sendiri. Tenang, aku tidak menangis. Rasanya terlalu bodoh kalau aku menangis hanya karena sindiran Ibu tadi. Sampai aku menangis darah pun, Ibu tetap akan membanding-bandingkanku dengan Ajeng. Aku yakin Ibu akan berhenti melakukan itu jika salah satu di antara kami ada yang mati.` },
+
+  comedy1: { judul: "Eh, Ketemu", cover: "comedy1.jpeg", isi: `Air.
+Api.
+Tanah.
+Udara.
+Dahulu keempat elemen dikendalikan dengan damai, tetapi semuanya berubah
+saat negara Api menyerang.
+Hanya Avatar yang mampu mengendalikan keempat elemen yang dapat
+menghentikannya. Namun seiring berjalannya waktu, dan punahnya Avatar dari kancah
+pertelevisian Indonesia. Kini, keempat elemen hanya dapat dikuasai oleh satu kaum
+tanpa ada yang dapat menghentikannya.
+Wanita.
+Terlebih, para fangirl.
+Mengapa demikian?
+Biar aku jabarkan secara luas dari sudut pandang fangirl senior, ya!
+Pertama, semua manusia berpijak di atas tanah. Karena cuma setan yang kakinya
+enggak napak. Kedua, kita butuh udara untuk bernapas. Ketiga, kita butuh air untuk
+energi dalam tubuh. Keempat, kita butuh api buat koar-koar sampai bakar-bakaran.
+Terakhir, ada elemen tambahan. Yakni, cowok ganteng nan berbakat. Dengan
+hadirnya cowok ganteng yang punya nilai plus-plus, semua elemen tergabung menjadi
+satu yang dinamakan elemen fangirl.
+Teriak sampai puas panggil nama bias, kalau tenggorokan kering ya minum, kalau
+haus akan belaian ya ngehalu.
+Cuma nih ya, ada satu musuh terbesar fangirl yang sangat sulit untuk di kalahkan-
+padahal masih satu kaum. Siapa lagi kalau bukan....
+"AYESHA!"
+"MAK LAMPIR!"
+Aku terjungkal, buru-buru mematikan lagu Sit "Down" yang di putar di mini sound
+system dan pencet tombol tengah di HP. Ini jantung rasanya udah ketar-ketir akan
+kemunculan Mak Lampir di kamar.
+Mak lampir setia di depan pintu kamar. Posenya sudah mirip emak-emak yang
+mergokin anaknya nonton film bokep. Padahal aku cuma nge-live buat
+para follower yang masih ribuan.
+Maka dengan senyum andalan dan jurus merayu level eceng gondok, aku nyengir
+mancing-mancing konser solo sang Mak Lampir.` },
+
+  comedy2: { judul: "Penyiar Pensiun", cover: "comedy2.jpeg", isi: `Rasanya kosong pikiran gue saat hari pertama berhenti jadi penyiar. Gue bingung harus melakukan kegiatan apa. Semuanya jadi berasa aneh. Biasanya setiap hari gue bakal bela-belain bangun pagi untuk berangkat siaran. Sekarang gue sudah tidak punya semangat sehebat itu. Sisi produktivitas gue menurun drastis, gue terancam menopause dini.
+Serem.
+Berhenti jadi penyiar memang sudah menjadi keputusan yang dipikirkan matang- matang sejak dulu. FYI, gue berhenti karena inisiatif sendiri bukan karena diberhentikan. Maaf... gini-gini gue karyawan teladan yang bertanggung jawab, penuh dedikasi, totalitas, suci dalam pikiran, perkataan, dan perbuatan.
+Dasa Dharma Pramuka kali ah!
+Keputusan untuk berhenti menjadi penyiar memang cukup dilematis buat gue. Di satu sisi gue nyaman dengan pekerjaan ini, tapi di sisi lain gue gak bisa terus-terusan bekerja di sebuah tempat yang gak sesuai dengan latar belakang pendidikan gue. Beberapa rekan kerja di kantor pun mencoba membujuk gue. "Coba deh pikirin baik- baik lagi, Yon. Jangan sampai keputusan yang lu ambil sekarang, bakal bikin lu menyesal kemudian."
+ragu.
+"Kayaknya keputusan gue udah bulat deh," jawab gue dengan masih agak sedikit
+"Lu yakin, Yon? Lu mau berhenti jadi penyiar? Coba deh pikirin baik-baik lagi." Ferli, salah satu rekan penyiar di kantor, merayu gue dengan sabar dan gigih, persis seperti agen MLM yang gak dapet-dapet member.` },
+
+  action1: { judul: "Superstar", cover: "action1.jpeg", isi: `Armand dan Stella Jayanta dinobatkan sebagai pasangan menikah paling dipuja di
+industri hiburan. Mereka selalu tampak serasi dan mesra. Penampilan santun tanpa cela
+di hadapan kamera acapkali dijadikan panutan oleh setiap penggemar. Pendidikan
+tinggi tercermin dalam polah tingkah dan tutur kata sehari-hari. Gelimang penghargaan
+dan deretan piala bergengsi semakin menambah pesona pasangan itu. Pantas jika
+banyak yang mengakui mereka sebagai simbol kesuksesan hidup.
+Pasangan ini bahkan punya fansclub bernama Stellar. Basis fans tersebut terus
+menjamur dan berlipat ganda dari tahun ke tahun, dan mereka adalah kekuatan besar
+yang dimiliki oleh Armand dan Stella. Adanya basis fans membuat popularitas mereka
+Iunigkin tidak akan meredup sampai satu dekade mendatang.` },
+
+  action2: { judul: "Pembantaian", cover: "action2.jpeg", isi: `lwan membuka matanya. la terbangun karena suara nyaring yang tiba-tiba
+terdengar diselingi dengan riuh suara-suara manusia yang ketakutan. Bocah sepuluh
+tahun itu memaksa tubuhnya bangun dari kasur. Apakah bapaknya masih asyik
+menonton film laga seperti biasanya? Hal itulah yang pertama kali terbesit dalam
+kepalanya.
+Sembari mengucek-ucek matanya, ia turun dari tempat tidur kemudian menyibak
+gorden pintu kamar. Tidak ada siapa pun di ruang tengah, bahkan televisinya mati.
+"Pak....u..?" panggil lwan.
+Tak ada jawaban, tapi suara riuh itu semakin terdengar jelas. Pendaran cahaya
+jingga muncul dari jendela. Tidak mungkin cahaya itu adalah sinar matahari karena jam
+masih menunjukkan pukul satu dini hari. Iwan memberanikan diri untuk melangkah ke
+arah pintu dan membukanya.` },
+
+  fantasi1: { judul: "Seseorang Yang Jatuh Dari Langit", cover: "fantasi1.jpeg", isi: `Jika saja keajaiban dan mukjizat itu masih ada, aku pasti akan berhenti mencari
+cara untuk mati.
+Di saat murid-murid lain sudah sampai di rumah dan tengah berkumpul juga
+bersantai bersama keluarga mereka, lain halnya dengan Anima yang masih termenung
+di pinggir danau sekolah sambil menikmati pemandangan langit yang amat biru dan
+cerah. Ayahnya sedang rapat dengan beberapa guru dan Anima ditinggal seorang diri.
+Namun dia mensyukuri hal itu.
+Rasanya dunia ini sangat damai.
+Kota Kendari memang tidak terlalu besar. Belum banyak bangunan yang menjulang
+tinggi mengotori langit. Sehingga tidak sulit untuk menikmati bumantara sembari
+menunggu pekerjaan sang ayah. Untuk sekian kalinya, Anima merasa sangat bersyukur.` },
+
+  fantasi2: { judul: "Hujan Rindu", cover: "fantasi2.jpeg", isi: `"Jangan tinggalkan aku. Aku mencintaimu."
+"Aku jauh lebih mencintaimu."
+"Percayalah, aku bukan pembunuh Ayah. Jangan pergi, Bu."
+"Ibu sudah tidak tahan dengan penyakit ini."
+"Jangan menyusul Ayah begitu cepat, Ibu. Ajaklah aku."
+"Tugasmu masih panjang. Putri harus kuat dan tetap jujur."
+"Sampaikan salamku untuk Ayah, Ibu. Aku mencintai kalian." Aku berbisik ke telinga Ibu yang tubuhnya mulai dirambati suhu dingin. Aku menciumi pipi Ibu setelah menutup kelopak mata Ibu yang teduh.
+Semenjak Ibu meninggal, tidak ada seorang pun yang aku percaya. Di mataku, semua orang sama saja. Pembual. Bermuka dua. Tamak. Pendengki. Pengkhianat. Tidak ada seorang pun yang benar-benar tulus mencintaiku selain cinta Ibu. Tidak ada seorang pun yang ikhlas setengah mati mendukung dan menjagaku selain Ibu.
+Di senja ini, aku rindu Ibu. Sangat rindu. Ibu yang selalu aku andalkan dalam segala hal. Aku rindu di mana Ibu selalu memperingatkanku ini-itu. Aku menyesal sering mengelak dan mengabaikan Ibu.
+Aku berjanji akan diam dan menurut apa pun ucapan Ibu, asal, aku bisa bertemu lagi dengan Ibu. Sayangnya, impian bertemu dengan Ibu tidak mungkin lagi bisa terjadi. Orang pertama yang mencintaiku dengan sepenuh jiwa dan hati sudah terpisah alam dariku. Namun, hatiku tetap merasa diriku begitu dekat dengan Ibu.` },
+
+  horor1: { judul: "Satu", cover: "horor1.jpeg", isi: `Suara tangis itu terdengar lagi, kini lebih keras dari biasanya. Ada seseorang yang
+menangis di bilik toilet terakhir dari pintu masuk. Tetapi, tidak ada satu pun dari mereka
+yang merasa terganggu. Jelas, yang menangis bukanlah manusia, melainkan hantu.
+Yeah, kalian boleh berpikir aku sedang mengada-ada, tetapi itulah kenyataannya. Dan
+aku, Park Soo Yeon-yang masih dengan santainya merapikan rambut di depan cermin
+-bisa mendengarnya.
+Jika kalian berpikir bisa melihat hantu adalah sesuatu yang sangat luar biasa. Mulai
+dari sekarang, kalian harus membuang pikiran itu jauh-jauh. Aku serius! Aku adalah
+salah satu cewek ketiban sial yang memiliki kemampuan ini. Mungkin bagi sebagian
+orang, bisa melihat hantu adalah hal yang keren. Tapi bagiku, kemampuan ini tidak ada
+bagus-bagusnya sama sekali. Aku malah merasa sial terus. Yeah, seperti sekarang ini.` },
+
+  horor2: { judul: "Rencana Liburan", cover: "horor2.jpeg", isi: `Ponsel Alesha berdering keras. Dengan malas-malasan dia membuka mata dan
+melihat jam di atas meja kecil di samping tempat tidurnya. Baru jam enam. Tangannya
+lalu menggapai ponsel di atas meja, matanya masih setengah terbuka.
+"Halo?" katanya dengan suara parau. Cewek di seberang telepon terdengar tertawa
+keras, suara yang dikenali Alesha sebagai suara Raya, sahabat Alesha sejak masih SMP
+kelas 1.
+"Aduh Al, masih tidur ya? Cepetan bangun dong, kita berangkatnya jam tujuh, jadi
+sampai tujuan jam sembilan. Nah kan jadi sempat cari penginapannya Sena dulu," balas
+Raya.
+Mendengar kata-kata itu kontan Alesha langsung terduduk lalu mengucek matanya.
+"Kok pake dicari dulu? Eh tapi jam tujuh udah mau berangkat? Aduh serius nih?
+Belum persiapan, Ray! Soalnya semalam aku habis mimpi aneh banget, udah tiga hari ini
+mimpinya sama terus."` },
+
+  medic1: { judul: "Percakapan Yang Mengganjal", cover: "medic1.jpeg", isi: `Liverpool, Inggris, 2017
+"Kau seharusnya ingat umur, Ta!" Aileen memulai ceramah pagi di hari pertama Februari.
+"Kau tahu alasanku masih enggan menikah, Bi," sahut perempuan berambut cokelat gelap yang tengah menyambar sekotak susu segar dari tangan Aileen. Setiap dua hari seminggu, mereka memang kedatangan seorang kurir susu sapi segar.
+Kakak perempuan ipar daddy-nya itu menghela napas dalam-dalam seraya menatap perempuan semampai itu. "Cobalah cari pasangan, lalu menikah, Ta! Itu bisa menghilangkan rasa takutmu," ucapnya lembut.
+Greta setengah memicing dan menyorot protes perempuan yang memakai shift dress biru tua dan putih di balik mantel hitam. Membenarkan posisi tali foldover purse bag yang melintang di dada, ia berujar, "Bagaimana kalau ternyata itu akan memperburuk keadaanku?"` },
+
+  medic2: { judul: "First Impression", cover: "medic2.jpeg", isi: `Suara dr. Arsen terdengar tegas dan berwibawa, melibas suara monitor yang bisa jadi mengerikan di ruang OK. Bukan hanya suara, nyatanya dokter spesialis bedah jantung berusia lima puluhan ini performanya memang begitu memukau. Tidak hanya di ruang bedah, saat bed side teaching, pembahasan ronde besar, MR atau morning report, bahkan rekreasi pun serupa. Segera setelah dr. Aning-spesialis anestesi-memberikan induksi Ketamin dan Vekuronium intravena kepada pasien, suara dr. Arsen kembali mengudara.
+"ETT nomor 5,5 kedalaman 16 cm, ada yang mau mencoba?"
+Tatapan mata tajam sekaligus teduh milik dr. Arsen menyapu wajah-wajah sosok manusia yang berdiri mengelilingi pasien. Dua residen bedah, Kevin dan Radit saling pandang. Dua koas, Rasya dan Monika susah payah menelan ludah, wajah pias keduanya melirik dua calon spesialis bedah dan perawat bedah yang berekspresi lebih santai. Baru saja Kevin meneguhkan niat untuk maju ke posisi anestesi, dr. Aning dengan sigap sudah memasang pipa endotrakeal ke mulut pasien. Kevin bisa melihat ulasan senyum dari gerakan tipis di sudut mata dr. Aning walau separuh wajah dokter wanita ini tertutup masker.` }
+};
+
+function getParam(name) {
+  let urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(name);
+}
+
+function addToHistory(novelId) {
+  let history = localStorage.getItem('readingHistory');
+  if (history) {
+    history = JSON.parse(history);
+    history = history.filter(item => item.id !== novelId);
+  } else {
+    history = [];
+  }
+  history.unshift({ id: novelId, lastRead: new Date().toISOString() });
+  if (history.length > 20) history.pop();
+  localStorage.setItem('readingHistory', JSON.stringify(history));
+}
+
+window.onload = function() {
+  let novelId = getParam('novel');
+  if (!novelId || !novelData[novelId]) {
+    novelId = "romance1";
+    let newUrl = window.location.pathname + "?novel=romance1&chapter=1";
+    window.history.replaceState({}, "", newUrl);
+  }
+  addToHistory(novelId);
+  let novel = novelData[novelId];
+  document.getElementById('cover-img').src = novel.cover;
+  document.getElementById('judul-chapter').innerHTML = `${novel.judul} - Bab 1`;
+  let formattedHTML = formatNovelText(novel.isi);
+  document.getElementById('isi-chapter').innerHTML = formattedHTML;
+};
+</script>
+</body>
+</html>
